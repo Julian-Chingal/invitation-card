@@ -55,9 +55,10 @@ const solapa = 'polygon(0 0,100% 0,100% 44%,50% 58%,0 44%)'; // solapa pentagona
     <div id="dorso" class="absolute inset-0 origin-top" style={`clip-path:${solapa};backface-visibility:hidden;transform:rotateX(180deg);background:linear-gradient(#e4d8c3,#d8c9b1)`}></div>
 
     <!-- sello de cera: dos mitades que se rompen al tocar -->
-    <button id="abrir" class="latido absolute z-10 left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 aspect-square cursor-pointer" style="width:clamp(96px,28vw,132px)" aria-label="Abrir invitación">
+    <button id="abrir" class="absolute z-10 left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 aspect-square cursor-pointer" style="width:clamp(96px,28vw,132px)" aria-label="Abrir invitación">
       <span id="mitad-i" class="sello-mitad" style="clip-path:inset(0 48.5% 0 0)"></span>
       <span id="mitad-d" class="sello-mitad" style="clip-path:inset(0 0 0 48.5%)"></span>
+      <span id="brillo" class="sello-brillo" aria-hidden="true"></span>
     </button>
     <p id="pista" class="rotulo absolute z-10 bottom-[8%] inset-x-0 text-center animate-pulse" style="color:#7d4a46;text-shadow:0 1px 0 rgba(255,255,255,.9)">Toca el sello para abrir</p>
   </div>
@@ -254,7 +255,7 @@ const solapa = 'polygon(0 0,100% 0,100% 44%,50% 58%,0 44%)'; // solapa pentagona
       // El sello se parte, la solapa se levanta girando sobre su borde y el sobre cae
       gsap.timeline({ onComplete: fin, defaults: { ease: 'power2.inOut' } })
         .to('#pista', { opacity: 0, duration: 0.2 })
-        .to('#abrir', { scale: 0.92, duration: 0.12 }, '<')
+        .to('#brillo', { opacity: 0, duration: 0.15 }, '<')
         .to('#mitad-i', { x: -30, y: 36, rotate: -18, opacity: 0, duration: 0.7, ease: 'power2.in' })
         .to('#mitad-d', { x: 30, y: 44, rotate: 15, opacity: 0, duration: 0.7, ease: 'power2.in' }, '<')
         .to('#solapa-sombra', { opacity: 0, duration: 0.5 }, '<0.1')
