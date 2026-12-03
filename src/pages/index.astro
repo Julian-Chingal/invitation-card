@@ -1,18 +1,27 @@
 ---
 import '../styles/global.css';
-import Pampas from '../components/Pampas.astro';
-import Monograma from '../components/Monograma.astro';
+import Ramo from '../components/Ramo.astro';
+import Marco from '../components/Marco.astro';
+import Vestimenta from '../components/Vestimenta.astro';
 import { getGuest } from '../lib/sheets';
 import { event } from '../data/event';
 
-const id = Astro.url.searchParams.get('id') ?? '';
+const id = Astro.url.searchParams.get('invitado') ?? '';
 const guest = id ? await getGuest(id) : null;
 const cerrado = Date.now() > Date.parse(event.rsvpLimite);
 const limiteTxt = new Date(event.rsvpLimite).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-const nombres = event.novios.split(' & ');
-const iniciales = nombres.map((n) => n[0]).join('&');
-const [ini1, ini2] = nombres.map((n) => n[0]);
+
+const [Y, M, D] = event.fecha.slice(0, 10).split('-').map(Number);
+const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const diaSemana = dias[new Date(Date.UTC(Y, M - 1, D)).getUTCDay()];
+const fechaLarga = `${diaSemana[0].toUpperCase()}${diaSemana.slice(1)} ${D} de ${meses[M - 1]} de ${Y}`;
+const mes = meses[M - 1][0].toUpperCase() + meses[M - 1].slice(1);
+
 const solapa = 'polygon(0 0,100% 0,100% 44%,50% 58%,0 44%)'; // solapa pentagonal, punta en V
+const mapaSrc = `https://www.google.com/maps?q=${encodeURIComponent(event.lugar.mapaConsulta)}&output=embed`;
+const mapaUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.lugar.mapaConsulta)}`;
+const novios = `${event.novia} & ${event.novio}`;
 ---
 <!doctype html>
 <html lang="es">
@@ -20,7 +29,8 @@ const solapa = 'polygon(0 0,100% 0,100% 44%,50% 58%,0 44%)'; // solapa pentagona
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>{event.novios} · Nuestra boda</title>
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>{novios} · Nuestra boda</title>
   <link rel="preload" as="image" href="/sobre-textura.webp" />
   <link rel="preload" as="image" href="/sello.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,160 +38,209 @@ const solapa = 'polygon(0 0,100% 0,100% 44%,50% 58%,0 44%)'; // solapa pentagona
 </head>
 <body class="papel">
 {!guest ? (
-  <main class="min-h-screen grid place-items-center text-center p-8">
+  <main class="min-h-svh grid place-items-center text-center p-8">
     <div>
-      <h1 class="script text-6xl tinta mb-4">{event.novios}</h1>
-      <p class="text-xl tinta">Esta invitación es solo para invitados.<br />Usa el enlace personal que recibiste.</p>
+      <h1 class="oro-texto text-6xl mb-4">{novios}</h1>
+      <p class="text-xl">Esta invitación es solo para invitados.<br />Usa el enlace personal que recibiste.</p>
     </div>
   </main>
 ) : (
 <>
-  <!-- Sobre marfil en relieve con solapa en V y sello de cera -->
+  <!-- ═════ Pantalla 1 · Sobre con sello de lacre ═════ -->
   <div id="sobre" class="fixed inset-0 z-50 overflow-hidden" style="perspective:1400px">
     <div id="sobre-cuerpo" class="sobre-papel absolute inset-0"></div>
-    <!-- sombra que proyecta la solapa sobre el sobre -->
     <div id="solapa-sombra" class="absolute inset-0" style="filter:blur(7px);opacity:.4;transform:translateY(6px)">
       <div class="absolute inset-0" style={`background:#3a2418;clip-path:${solapa}`}></div>
     </div>
-    <!-- solapa: cara exterior + dorso (se ve al abrirse) -->
     <div id="solapa" class="sobre-papel absolute inset-0 origin-top" style={`clip-path:${solapa};backface-visibility:hidden`}>
       <div class="absolute inset-x-0 top-[33%] flex flex-col items-center" aria-hidden="true">
-        <svg viewBox="0 0 40 40" class="w-9 mb-1" fill="none" stroke="#b9857f" stroke-width="1" stroke-linecap="round"><path d="M20 38V8M20 24c-6-1-8-6-8-9 5 1 8 4 8 9zM20 18c6-1 8-6 8-9-5 1-8 4-8 9zM20 8c-2-2-2-5 0-7 2 2 2 5 0 7z" /></svg>
-        <div class="flex items-center gap-4 text-[3.2rem] leading-none font-light" style="color:#b27f79;text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(120,70,60,.25)">
-          <span>{ini1}</span><span class="w-px h-10" style="background:#b9857f"></span><span>{ini2}</span>
+        <svg viewBox="0 0 40 40" class="w-9 mb-1" fill="none" stroke="#C5A059" stroke-width="1" stroke-linecap="round"><path d="M20 38V8M20 24c-6-1-8-6-8-9 5 1 8 4 8 9zM20 18c6-1 8-6 8-9-5 1-8 4-8 9zM20 8c-2-2-2-5 0-7 2 2 2 5 0 7z" /></svg>
+        <div class="flex items-center gap-4 text-[3.2rem] leading-none font-light" style="color:#A98443;text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(120,90,40,.25)">
+          <span>{event.novia[0]}</span><span class="w-px h-10" style="background:#C5A059"></span><span>{event.novio[0]}</span>
         </div>
       </div>
     </div>
-    <div id="dorso" class="absolute inset-0 origin-top" style={`clip-path:${solapa};backface-visibility:hidden;transform:rotateX(180deg);background:linear-gradient(#e4d8c3,#d8c9b1)`}></div>
+    <!-- dorso: la cara interior de la solapa, volteada sobre su eje vertical para ir pegada a la solapa -->
+    <div id="dorso" class="absolute inset-0 origin-top" style="transform-style:preserve-3d">
+      <div class="absolute inset-0" style={`clip-path:${solapa};backface-visibility:hidden;transform:rotateY(180deg);background:linear-gradient(rgba(214,196,160,.5),rgba(200,180,140,.5)),#efe6d6 url(/sobre-textura.webp) center/cover`}></div>
+    </div>
 
-    <!-- sello de cera: dos mitades que se rompen al tocar -->
+    <div id="glow" class="absolute z-[5] left-1/2 top-[58%] rounded-full pointer-events-none opacity-0" style="width:150vmax;height:150vmax;transform:translate(-50%,-50%) scale(.1);background:radial-gradient(circle,rgba(255,244,207,.95),rgba(230,210,168,.55) 25%,rgba(197,160,89,.18) 45%,transparent 62%);mix-blend-mode:screen"></div>
     <button id="abrir" class="absolute z-10 left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 aspect-square cursor-pointer" style="width:clamp(96px,28vw,132px)" aria-label="Abrir invitación">
       <span id="mitad-i" class="sello-mitad" style="clip-path:inset(0 48.5% 0 0)"></span>
       <span id="mitad-d" class="sello-mitad" style="clip-path:inset(0 0 0 48.5%)"></span>
       <span id="brillo" class="sello-brillo" aria-hidden="true"></span>
     </button>
-    <p id="pista" class="rotulo absolute z-10 bottom-[8%] inset-x-0 text-center animate-pulse" style="color:#7d4a46;text-shadow:0 1px 0 rgba(255,255,255,.9)">Toca el sello para abrir</p>
+    <p id="pista" class="rotulo absolute z-10 bottom-[8%] inset-x-0 text-center animate-pulse" style="color:#5C4D3C;font-weight:600;text-shadow:0 0 6px #fff,0 0 6px #fff,0 1px 0 #fff">Toca el sello para abrir</p>
   </div>
 
-  <button id="musica" class="fixed top-4 right-4 z-40 size-10 rounded-full border border-rosa bg-crema/70 text-tinta backdrop-blur shadow" aria-label="Silenciar música">♪</button>
+  <button id="musica" class="fixed bottom-5 right-5 z-40 size-14 rounded-full oro-bg text-[#33281a] grid place-items-center shadow-lg" aria-label="Pausar música" aria-pressed="true">
+    <svg id="ico-on" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+    <svg id="ico-off" viewBox="0 0 24 24" class="size-6 hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6" /></svg>
+  </button>
   <audio id="audio" src={event.musica} loop preload="none"></audio>
 
-  <!-- Escenario fijo: el fondo no se mueve, solo cambia el contenido -->
-  <main id="stage" class="papel relative h-svh w-full overflow-hidden">
-    <div class="luz"></div>
-    <Pampas id="pampas" class="absolute -left-6 bottom-0 w-[75vw] max-w-[420px] opacity-95" />
-    <Pampas class="absolute -right-10 bottom-0 w-[60vw] max-w-[340px] opacity-80 -scale-x-100" />
-    <div id="fondo-vino" class="papel-vino absolute inset-0 z-[5] opacity-0"></div>
-
-    <div class="relative z-10 h-full">
-      <!-- 1 Invitación -->
-      <section class="escena tinta">
-        <div class="max-w-md">
-          <p data-a class="text-xl italic tracking-widest">Estás cordialmente invitado</p>
-          <h2 data-a data-split class="script text-6xl md:text-7xl my-6">{guest.nombre}</h2>
-          <p data-a class="rotulo">a celebrar nuestra boda</p>
-          <p data-a class="rotulo mt-16 animate-bounce opacity-70">Desliza ↓</p>
+  <main>
+    <!-- ═════ Pantalla 2 · Hero con arco ═════ -->
+    <section class="min-h-svh grid place-items-center px-4 py-8 overflow-hidden">
+      <div class="relative w-[min(94vw,430px)]" style="aspect-ratio:100/185">
+        <Marco class="absolute inset-0 size-full" data-hero />
+        <div class="absolute inset-0 overflow-hidden" style="clip-path:url(#arco-hero)">
+          <img data-hero data-parallax src="/novios.webp" alt="Los novios frente al pabellón" class="fusion absolute bottom-0 inset-x-0 w-full h-[54%] object-cover object-top" style="mask-image:linear-gradient(to bottom,transparent,#000 22%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%)" />
         </div>
-      </section>
-
-      <!-- 2 Novios -->
-      <section class="escena tinta">
-        <div>
-          <p data-a class="rotulo mb-6">Nos vamos a casar</p>
-          <h1 data-a data-split class="script text-7xl md:text-8xl leading-none">{nombres[0]}</h1>
-          <p data-a class="script text-5xl my-2">&</p>
-          <h1 data-a data-split class="script text-7xl md:text-8xl leading-none">{nombres[1]}</h1>
+        <svg width="0" height="0" class="absolute"><clipPath id="arco-hero" clipPathUnits="objectBoundingBox"><path d="M0.06 0.99 V0.39 C0.06 0.25 0.4 0.17 0.5 0.043 C0.6 0.17 0.94 0.25 0.94 0.39 V0.99 Z" /></clipPath></svg>
+        <Ramo class="absolute -left-3 bottom-[-1%] w-[34%] -scale-x-100 rotate-[-8deg]" data-hero />
+        <Ramo class="absolute -right-3 bottom-[-1%] w-[34%] rotate-[8deg]" data-hero />
+        <div class="absolute inset-x-0 top-[18%] text-center px-[12%]">
+          <p data-hero class="rotulo mb-1">Nos casamos</p>
+          <h1 data-hero data-split class="oro-texto text-[3.2rem] leading-[1.05]">{event.novia}</h1>
+          <p data-hero class="script text-3xl suave -my-1">&</p>
+          <h1 data-hero data-split class="oro-texto text-[3.2rem] leading-[1.05]">{event.novio}</h1>
+          <p data-hero class="mt-2 text-lg italic suave" style="text-shadow:0 0 8px #fff,0 0 8px #fff">Querid@s <strong class="font-semibold not-italic text-bronce">{guest.nombre}</strong></p>
         </div>
-      </section>
+        <div data-hero class="absolute top-full mt-4 inset-x-0 text-center rotulo rebote">Desliza hacia abajo ↓</div>
+      </div>
+    </section>
 
-      <!-- 3 Fecha + cuenta regresiva -->
-      <section class="escena tinta">
-        <div>
-          <h2 data-a data-split class="script text-6xl mb-4">Guarda la fecha</h2>
-          <p data-a class="text-2xl">{event.fechaTexto}</p>
-          <div id="cuenta" data-fecha={event.fecha} class="flex justify-center gap-3 md:gap-6 mt-10">
-            {['dias', 'horas', 'min', 'seg'].map((u) => (
-              <div data-a class="carta w-[4.5rem] md:w-24 py-4"><div data-u={u} class="script text-4xl md:text-5xl">0</div><div class="text-[10px] tracking-widest uppercase">{u}</div></div>
-            ))}
+    <!-- ═════ Pantalla 3 · La fecha (raspa y gana) ═════ -->
+    <section class="py-24 px-4 text-center">
+      <p data-reveal class="rotulo mb-3">Guarda la fecha</p>
+      <h2 data-reveal data-split class="oro-texto text-7xl mb-3">La Fecha</h2>
+      <p data-reveal class="suave italic mb-10">Raspa la lámina dorada para descubrirla</p>
+      <div class="flex justify-center gap-3">
+        {[['Día', String(D)], ['Mes', mes], ['Año', String(Y)]].map(([et, val]) => (
+          <div data-reveal>
+            <p class="rotulo mb-2">{et}</p>
+            <div data-raspa class="relative w-[28vw] max-w-[118px] h-36 rounded-xl overflow-hidden borde-oro">
+              <div class="absolute inset-0 grid place-items-center script text-5xl text-bronce">{val}</div>
+              <canvas class="absolute inset-0 size-full touch-none cursor-pointer" aria-label={`Raspa para descubrir: ${et}`}></canvas>
+            </div>
           </div>
-        </div>
-      </section>
+        ))}
+      </div>
+      <button id="revelar" data-reveal class="mt-10 rotulo underline underline-offset-4 decoration-oro/60 cursor-pointer">Revelar todo</button>
+      <p class="sr-only">{fechaLarga}</p>
+    </section>
 
-      <!-- Lugares (una escena cada uno) -->
-      {event.lugares.map((l) => (
-        <section class="escena tinta">
-          <div class="max-w-sm">
-            <p data-a class="rotulo mb-4">{l.titulo}</p>
-            <h2 data-a data-split class="script text-6xl md:text-7xl leading-tight">{l.lugar}</h2>
-            <p data-a class="text-3xl mt-6">{l.hora}</p>
-            <p data-a class="text-lg mt-2 opacity-80">{l.dir}</p>
-            <a data-a href={l.mapa} target="_blank" rel="noopener" class="carta inline-block mt-8 px-7 py-2 rotulo">Ver mapa</a>
+    <!-- ═════ Pantalla 4 · Invitación formal ═════ -->
+    <section class="py-16 px-4 grid place-items-center">
+      <div data-reveal class="relative w-[min(94vw,430px)] pt-44 pb-44 px-[11%] text-center">
+        <Marco class="absolute inset-0 size-full" />
+        <svg viewBox="0 0 120 30" class="mx-auto w-28 mb-4" fill="none" stroke="#C5A059" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20 C25 20 30 8 45 12 C55 15 52 24 44 22 M115 20 C95 20 90 8 75 12 C65 15 68 24 76 22 M60 6 l3 5 -3 5 -3 -5z" /></svg>
+        <p class="rotulo !tracking-[.2em] mb-4">{event.invitacion.encabezado}</p>
+        <div class="grid grid-cols-2 gap-3 text-lg mb-6">
+          <div><p class="rotulo !text-[.72rem] mb-1">Padres de la novia</p>{event.padresNovia.map((p) => <p>{p}</p>)}</div>
+          <div><p class="rotulo !text-[.72rem] mb-1">Padres del novio</p>{event.padresNovio.map((p) => <p>{p}</p>)}</div>
+        </div>
+        <p class="italic suave">{event.invitacion.texto}</p>
+        <p class="oro-texto text-5xl mt-5 leading-tight">{event.novia}<br /><span class="script text-3xl suave">&nbsp;&amp;&nbsp;</span><br />{event.novio}</p>
+        <p class="rotulo mt-5">{fechaLarga}</p>
+        <Ramo class="absolute left-1 bottom-0 w-[30%] -scale-x-100" />
+        <Ramo class="absolute right-1 bottom-0 w-[30%]" />
+      </div>
+    </section>
+
+    <!-- ═════ Pantalla 5 · Itinerario ═════ -->
+    <section class="py-24 px-4">
+      <p data-reveal class="rotulo text-center mb-3">Nuestro día</p>
+      <h2 data-reveal data-split class="oro-texto text-7xl text-center mb-14">Itinerario</h2>
+      <ol id="timeline" class="relative max-w-md mx-auto">
+        <div id="linea" class="absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2 origin-top" style="background:linear-gradient(#E6D2A8,#C5A059,#DFC695)"></div>
+        {event.itinerario.map((e, i) => (
+          <li data-lado={i % 2 ? 'der' : 'izq'} class="relative grid grid-cols-2 items-center py-7">
+            <span data-nodo class="chispa absolute left-1/2 top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 oro-bg border-2 border-marfil"></span>
+            <div data-item class:list={['flex flex-col gap-1', i % 2 ? 'col-start-2 items-start text-left pl-7' : 'col-start-1 items-end text-right pr-7']}>
+              <img src={`/icono-${e.icono}.webp`} alt="" class="h-20 w-auto" loading="lazy" />
+              <p class="oro-texto text-3xl leading-none">{e.titulo}</p>
+              <p class="rotulo !tracking-[.2em]">{e.hora}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- ═════ Pantalla 6 · Cuenta regresiva ═════ -->
+    <section class="py-24 px-4 text-center">
+      <p data-reveal class="rotulo mb-3">The celebration begins</p>
+      <h2 data-reveal data-split class="oro-texto text-5xl mb-10">Que comience la celebración</h2>
+      <div id="cuenta" data-fecha={event.fecha} data-reveal class="flex justify-center items-start gap-1.5 md:gap-4">
+        {['días', 'horas', 'min', 'seg'].map((u, i) => (
+          <>
+            {i > 0 && <span class="text-4xl md:text-6xl font-light text-oro leading-none pt-1">:</span>}
+            <div class="min-w-[3.6rem] md:min-w-24">
+              <div data-u={u} class="text-5xl md:text-7xl font-light leading-none tabular-nums">00</div>
+              <div class="rotulo !tracking-[.12em] !text-[.78rem] mt-2">{u}</div>
+            </div>
+          </>
+        ))}
+      </div>
+    </section>
+
+    <!-- ═════ Pantalla 7 · Ubicación ═════ -->
+    <section class="py-24 px-4 text-center">
+      <p data-reveal class="rotulo mb-3">Dónde celebraremos</p>
+      <h2 data-reveal data-split class="oro-texto text-6xl mb-2">{event.lugar.nombre}</h2>
+      <p data-reveal class="suave mb-8">{event.lugar.direccion}</p>
+      <div id="mapa-caja" data-reveal class="relative mx-auto w-[min(92vw,420px)] aspect-[4/5] borde-oro p-1.5">
+        <div class="relative size-full rounded-lg overflow-hidden">
+          <iframe src={mapaSrc} title={`Mapa de ${event.lugar.nombre}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="absolute inset-0 size-full border-0"></iframe>
+          <img id="foto" src={event.lugar.foto} alt={`Vista de ${event.lugar.nombre}`} class="absolute inset-0 size-full object-cover" style={`object-position:${event.lugar.fotoPosicion}`} />
+        </div>
+      </div>
+      <a data-reveal href={mapaUrl} target="_blank" rel="noopener" class="boton-oro inline-block mt-8 px-9 py-4 rounded-full">Abrir en Maps</a>
+    </section>
+
+    <!-- ═════ Pantalla 8 · Código de vestimenta ═════ -->
+    <section class="py-24 px-4 text-center">
+      <p data-reveal class="rotulo mb-3">Dress code</p>
+      <h2 data-reveal data-split class="oro-texto text-7xl mb-6">{event.vestimenta.titulo}</h2>
+      <Vestimenta data-reveal class="mx-auto w-64 mb-6" />
+      <p data-reveal class="max-w-xs mx-auto">{event.vestimenta.descripcion}</p>
+      <p data-reveal class="rotulo mt-10 mb-4">Colores sugeridos</p>
+      <div class="flex justify-center gap-3 flex-wrap max-w-xs mx-auto">
+        {event.vestimenta.colores.map((c) => (
+          <div data-color class="text-center">
+            <span class="block size-14 rounded-full border border-oro/60 shadow-inner" style={`background:${c.hex}`}></span>
+            <span class="text-[.95rem] suave">{c.nombre}</span>
           </div>
-        </section>
-      ))}
+        ))}
+      </div>
+      <p data-reveal class="mt-8 max-w-xs mx-auto italic suave">{event.vestimenta.reservado}</p>
+    </section>
 
-      <!-- Itinerario -->
-      <section class="escena tinta">
-        <div class="max-w-xs w-full">
-          <h2 data-a data-split class="script text-6xl mb-8">Itinerario</h2>
-          <ul class="space-y-5 text-xl">
-            {event.itinerario.map(([h, t]) => <li data-a class="border-b border-rosa pb-3"><span class="font-semibold">{h}</span> · {t}</li>)}
-          </ul>
-        </div>
-      </section>
+    <!-- ═════ Pantalla 9 · RSVP ═════ -->
+    <section class="py-24 px-4 grid place-items-center">
+      <div data-reveal class="relative w-[min(94vw,430px)] pt-32 pb-14 px-[10%] text-center">
+        <Marco class="absolute inset-0 size-full" />
+        <p class="rotulo mb-2">Confirma tu asistencia</p>
+        <h2 class="oro-texto text-6xl mb-2">R.S.V.P.</h2>
+        <p class="mb-5">Hola, <strong class="font-semibold">{guest.nombre}</strong>.{guest.max > 0 ? ` Tienes hasta ${guest.max} acompañante${guest.max === 1 ? '' : 's'}.` : ''}</p>
+        {guest.asistencia ? (
+          <p class="text-xl">Ya registramos tu respuesta:<br /><strong class="font-semibold">{guest.asistencia === 'si' ? `Asistirás (${guest.confirmados} acompañante${guest.confirmados === 1 ? '' : 's'})` : 'No podrás asistir'}</strong><br />¡Gracias!</p>
+        ) : cerrado ? (
+          <p class="text-xl">El plazo para confirmar terminó.</p>
+        ) : (
+          <form id="rsvp" data-id={guest.id} class="space-y-4 text-left">
+            <p class="text-center text-base suave">Responde antes del {limiteTxt}. No podrás modificarla después.</p>
+            <label class="flex items-center gap-3"><input type="radio" name="asistencia" value="si" required class="accent-[#C5A059]" /> Sí, asistiré</label>
+            <label class="flex items-center gap-3"><input type="radio" name="asistencia" value="no" class="accent-[#C5A059]" /> No podré asistir</label>
+            <div id="acomp" class:list={[guest.max === 0 && 'hidden']}>
+              <label class="block mb-1">Acompañantes (0 a {guest.max})</label>
+              <input type="number" name="confirmados" min="0" max={guest.max} value="0" class="campo" />
+            </div>
+            <textarea name="mensaje" maxlength="300" placeholder="Mensaje para los novios (opcional)" class="campo h-24"></textarea>
+            <button class="boton-oro w-full py-4 rounded-full cursor-pointer">Enviar</button>
+            <p id="estado" class="text-center min-h-6" role="status"></p>
+          </form>
+        )}
+      </div>
+    </section>
 
-      <!-- Dress code + regalos -->
-      <section class="escena tinta">
-        <div class="max-w-sm space-y-12">
-          <div><h2 data-a data-split class="script text-5xl mb-3">Código de vestimenta</h2><p data-a class="text-xl">{event.dressCode}</p></div>
-          <div><h2 data-a data-split class="script text-5xl mb-3">Mesa de regalos</h2><p data-a class="text-xl">{event.regalos}</p></div>
-        </div>
-      </section>
-
-      <!-- Galería (placeholders) -->
-      <section class="escena tinta">
-        <div>
-          <h2 data-a data-split class="script text-6xl mb-10">Galería</h2>
-          <div class="flex justify-center gap-3">
-            {[-6, 0, 6].map((r) => <div data-a class="carta aspect-[3/4] w-24 md:w-40" style={`transform:rotate(${r}deg)`}></div>)}
-          </div>
-        </div>
-      </section>
-
-      <!-- RSVP -->
-      <section class="escena tinta">
-        <div class="carta max-w-sm w-full p-6 max-h-[88svh] overflow-y-auto overscroll-contain">
-          <h2 data-a data-split class="script text-5xl mb-2">Confirma tu asistencia</h2>
-          {guest.asistencia ? (
-            <p data-a class="text-xl mt-4">Ya registramos tu respuesta:<br /><strong>{guest.asistencia === 'si' ? `Asistirás (${guest.confirmados} acompañante${guest.confirmados === 1 ? '' : 's'})` : 'No podrás asistir'}</strong><br />¡Gracias!</p>
-          ) : cerrado ? (
-            <p data-a class="text-xl mt-4">El plazo para confirmar terminó.</p>
-          ) : (
-            <form id="rsvp" data-id={guest.id} class="space-y-4 mt-4 text-left">
-              <p data-a class="text-center text-sm opacity-70">Responde antes del {limiteTxt}. No podrás modificarla después.</p>
-              <label data-a class="flex items-center gap-3"><input type="radio" name="asistencia" value="si" required class="accent-[#8a4a55]" /> Sí, asistiré</label>
-              <label data-a class="flex items-center gap-3"><input type="radio" name="asistencia" value="no" class="accent-[#8a4a55]" /> No podré asistir</label>
-              <div data-a id="acomp" class:list={[guest.max === 0 && 'hidden']}>
-                <label class="block mb-1">Acompañantes (máx. {guest.max})</label>
-                <input type="number" name="confirmados" min="0" max={guest.max} value="0" class="campo" />
-              </div>
-              <textarea data-a name="mensaje" maxlength="300" placeholder="Mensaje para los novios (opcional)" class="campo h-20"></textarea>
-              <button data-a class="sello w-full py-3 rotulo rounded-sm">Enviar</button>
-              <p id="estado" class="text-center min-h-6" role="status"></p>
-            </form>
-          )}
-        </div>
-      </section>
-
-      <!-- Final burdeos con monograma -->
-      <section class="escena rosa">
-        <div class="max-w-xs w-full">
-          <Monograma iniciales={iniciales} />
-          <p data-a class="script text-4xl mt-4">Te esperamos</p>
-          <p data-a class="rotulo mt-3">{event.fechaTexto}</p>
-        </div>
-      </section>
-    </div>
+    <footer class="pb-24 text-center">
+      <div class="divisor mb-4">✦</div>
+      <p class="oro-texto text-4xl">{novios}</p>
+      <p class="rotulo mt-2">{fechaLarga}</p>
+    </footer>
   </main>
 
   <script>
@@ -190,97 +249,156 @@ const solapa = 'polygon(0 0,100% 0,100% 44%,50% 58%,0 44%)'; // solapa pentagona
     gsap.registerPlugin(ScrollTrigger);
 
     const $ = (s: string) => document.querySelector(s) as HTMLElement;
+    const all = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+    const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const audio = $('#audio') as HTMLAudioElement;
-    const btn = $('#musica');
+    const btnMusica = $('#musica');
     audio.volume = 0.15; // sutil
 
-    // Texto letra por letra (palabras enteras no se parten)
-    document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
+    // Texto letra por letra (las palabras enteras no se parten)
+    all('[data-split]').forEach((el) => {
       el.innerHTML = el.textContent!.trim().split(' ')
         .map((w) => `<span style="display:inline-block;white-space:nowrap">${[...w].map((c) => `<span class="c">${c}</span>`).join('')}</span>`)
         .join(' ');
     });
-    const items = (s: HTMLElement) => [...s.querySelectorAll<HTMLElement>('[data-a]')]
-      .flatMap((el) => (el.hasAttribute('data-split') ? [...el.querySelectorAll<HTMLElement>('.c')] : [el]));
+    const heroItems = all('[data-hero]').flatMap((el) => (el.hasAttribute('data-split') ? [...el.querySelectorAll<HTMLElement>('.c')] : [el]));
+    gsap.set(heroItems, { opacity: 0 });
 
-    const escenas = [...document.querySelectorAll<HTMLElement>('.escena')];
-    const N = escenas.length;
-    const D = 3; // unidades de timeline por escena
-    const entra = { opacity: 0, y: 50, filter: 'blur(8px)' };
-    const visible = { opacity: 1, y: 0, filter: 'blur(0px)' };
-    const sale = { opacity: 0, y: -50, filter: 'blur(8px)' };
+    // ── Audio ──
+    const pintarAudio = () => {
+      const on = !audio.paused && !audio.muted;
+      $('#ico-on').classList.toggle('hidden', !on);
+      $('#ico-off').classList.toggle('hidden', on);
+      btnMusica.setAttribute('aria-pressed', String(on));
+      btnMusica.setAttribute('aria-label', on ? 'Pausar música' : 'Reanudar música');
+    };
+    btnMusica.addEventListener('click', () => {
+      if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+      pintarAudio();
+    });
+    audio.addEventListener('play', pintarAudio);
+    audio.addEventListener('pause', pintarAudio);
+    pintarAudio();
 
-    const lab: number[] = [];
-    const activar = (p: number) => {
-      const t = p * tl.duration();
-      let a = 0;
-      lab.forEach((l, i) => { if (Math.abs(l - t) < Math.abs(lab[a] - t)) a = i; });
-      escenas.forEach((e, i) => e.classList.toggle('activa', i === a));
+    // ── Pantalla 1: apertura del sobre ──
+    const particulas = () => {
+      if (reducir) return;
+      const r = $('#abrir').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('i'), s = 3 + Math.random() * 5;
+        p.style.cssText = `position:absolute;z-index:6;left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle,#fff4cf,#C5A059);box-shadow:0 0 8px 2px rgba(230,210,168,.8);opacity:0`;
+        $('#sobre').appendChild(p);
+        gsap.fromTo(p, { x: (Math.random() - 0.5) * 70, y: 0, opacity: 0, scale: 0.5 },
+          { x: `+=${(Math.random() - 0.5) * 120}`, y: -(140 + Math.random() * 320), opacity: 1, scale: 1, duration: 1.8 + Math.random() * 0.8, delay: Math.random() * 0.5, ease: 'power1.out', onComplete: () => p.remove() });
+        gsap.to(p, { opacity: 0, duration: 0.7, delay: 1.3 + Math.random() * 0.8 });
+      }
     };
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '#stage', pin: true, start: 'top top', end: `+=${N * 70}%`, scrub: 1,
-        snap: { snapTo: 'labels', duration: { min: 0.2, max: 0.6 }, delay: 0.05, ease: 'power1.inOut' },
-        onUpdate: (s) => activar(s.progress),
-      },
-    });
-
-    gsap.set(items(escenas[0]), { opacity: 0 }); // aparece al abrir el sobre
-    escenas.forEach((e, k) => {
-      const T = k * D, it = items(e);
-      if (k > 0) tl.fromTo(it, entra, { ...visible, duration: 1, stagger: 0.08, ease: 'power2.out' }, T);
-      tl.addLabel(`e${k}`, k > 0 ? T + 1.3 : 0);
-      if (k < N - 1) tl.fromTo(it, visible, { ...sale, duration: 0.8, stagger: 0.05, ease: 'power2.in', immediateRender: false }, T + 2.1);
-    });
-
-    // Escena final: fondo burdeos + monograma que se dibuja
-    const TF = (N - 1) * D;
-    gsap.set('[data-draw]', { strokeDasharray: 1, strokeDashoffset: 1 });
-    tl.fromTo('#fondo-vino', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'none' }, TF)
-      .to('[data-draw]', { strokeDashoffset: 0, duration: 1.6, stagger: 0.05, ease: 'power1.inOut' }, TF + 0.3)
-      .fromTo('[data-fade]', { opacity: 0 }, { opacity: 1, duration: 1 }, TF + 1.2);
-    for (let k = 0; k < N; k++) lab.push(tl.labels[`e${k}`]);
-    activar(0);
-
-    // Apertura del sobre: las cuatro solapas se separan desde el centro
     document.body.style.overflow = 'hidden';
     $('#abrir').addEventListener('click', () => {
       audio.play().catch(() => {}); // sin archivo o bloqueado: se ignora
       const fin = () => {
         $('#sobre').remove();
         document.body.style.overflow = '';
-        gsap.fromTo(items(escenas[0]), entra, { ...visible, duration: 1.2, stagger: 0.12, ease: 'power2.out' });
+        ScrollTrigger.refresh();
       };
-      // El sello se parte, la solapa se levanta girando sobre su borde y el sobre cae
+      particulas();
       gsap.timeline({ onComplete: fin, defaults: { ease: 'power2.inOut' } })
+        .set('#pista', { animation: 'none', opacity: 1 })
         .to('#pista', { opacity: 0, duration: 0.2 })
         .to('#brillo', { opacity: 0, duration: 0.15 }, '<')
-        .to('#mitad-i', { x: -30, y: 36, rotate: -18, opacity: 0, duration: 0.7, ease: 'power2.in' })
+        .to('#glow', { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, '<')
+        .to('#mitad-i', { x: -30, y: 36, rotate: -18, opacity: 0, duration: 0.7, ease: 'power2.in' }, '<0.1')
         .to('#mitad-d', { x: 30, y: 44, rotate: 15, opacity: 0, duration: 0.7, ease: 'power2.in' }, '<')
-        .to('#solapa-sombra', { opacity: 0, duration: 0.5 }, '<0.1')
-        .to('#solapa', { rotateX: 180, filter: 'brightness(0.82)', duration: 1.1 }, '<0.15')
-        .to('#dorso', { rotateX: 360, duration: 1.1 }, '<')
-        .to('#sobre-cuerpo', { yPercent: 105, duration: 0.9, ease: 'power3.in' }, '-=0.3');
+        .to('#solapa-sombra', { opacity: 0, duration: 0.2 }, '<0.1')
+        .fromTo('#solapa', { filter: 'brightness(1)' }, { rotateX: 180, filter: 'brightness(0.82)', duration: 1.1 }, '<0.15')
+        .to('#dorso', { rotateX: 180, duration: 1.1 }, '<')
+        .to('#glow', { opacity: 0, duration: 0.9 }, '<0.2')
+        .to('#sobre-cuerpo', { yPercent: 105, duration: 1.5, ease: 'power2.inOut' }, '-=0.5')
+        .fromTo(heroItems, { opacity: 0, y: 30, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.5, stagger: 0.07, ease: 'power2.out' }, '-=1.1');
     }, { once: true });
 
-    btn.addEventListener('click', () => {
-      audio.muted = !audio.muted;
-      btn.style.opacity = audio.muted ? '0.4' : '1';
-      if (!audio.muted && audio.paused) audio.play().catch(() => {});
+    // ── Revelados al hacer scroll ──
+    all('[data-reveal]').forEach((el) => {
+      const chars = el.hasAttribute('data-split') ? [...el.querySelectorAll<HTMLElement>('.c')] : [el];
+      gsap.from(chars, { opacity: 0, y: 36, filter: 'blur(6px)', duration: 0.9, stagger: el.hasAttribute('data-split') ? 0.035 : 0, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+    });
+    all('[data-color]').forEach((el, i) =>
+      gsap.from(el, { opacity: 0, scale: 0.4, duration: 0.7, delay: i * 0.08, ease: 'back.out(2)', scrollTrigger: { trigger: el, start: 'top 92%' } }));
+    all('[data-parallax]').forEach((el) =>
+      gsap.fromTo(el, { yPercent: 6 }, { yPercent: -4, ease: 'none', scrollTrigger: { trigger: el.parentElement!.parentElement!, start: 'top bottom', end: 'bottom top', scrub: true } }));
+
+    // ── Itinerario: línea que se dibuja + eventos alternados ──
+    gsap.fromTo('#linea', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '#timeline', start: 'top 70%', end: 'bottom 70%', scrub: true } });
+    all('#timeline li').forEach((li) => {
+      const lado = li.dataset.lado === 'izq' ? -1 : 1;
+      gsap.from(li.querySelector('[data-item]'), { opacity: 0, x: 48 * lado, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 82%' } });
+      gsap.from(li.querySelector('[data-nodo]'), { scale: 0, duration: 0.6, ease: 'back.out(3)', scrollTrigger: { trigger: li, start: 'top 82%' } });
     });
 
-    // Cuenta regresiva
+    // ── Ubicación: la foto se disuelve hacia el mapa ──
+    const foto = $('#foto');
+    gsap.to(foto, { opacity: 0, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '#mapa-caja', start: 'top 55%', end: 'center 30%', scrub: true,
+      onUpdate: (s) => { foto.style.pointerEvents = s.progress > 0.85 ? 'none' : 'auto'; } } });
+
+    // ── Pantalla 3: raspa y gana (canvas táctil y de ratón) ──
+    const raspas = all('[data-raspa]');
+    const revelar = (card: HTMLElement) => {
+      if (card.dataset.listo) return;
+      card.dataset.listo = '1';
+      const cv = card.querySelector('canvas')!;
+      gsap.to(cv, { opacity: 0, duration: 0.7, onComplete: () => { cv.style.display = 'none'; } });
+      gsap.fromTo(card, { scale: 1 }, { scale: 1.06, yoyo: true, repeat: 1, duration: 0.25 });
+    };
+    const iniciarRaspa = (card: HTMLElement) => {
+      const cv = card.querySelector('canvas')!, ctx = cv.getContext('2d')!;
+      const dpr = Math.min(devicePixelRatio || 1, 2), w = card.clientWidth, h = card.clientHeight;
+      cv.width = w * dpr; cv.height = h * dpr; ctx.scale(dpr, dpr);
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#E6D2A8'); g.addColorStop(0.5, '#C5A059'); g.addColorStop(1, '#DFC695');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 450; i++) { // brillo metálico
+        ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${Math.random() * 0.4})` : `rgba(110,75,20,${Math.random() * 0.18})`;
+        ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+      }
+      ctx.fillStyle = 'rgba(70,50,20,.85)'; ctx.font = '700 15px "Cormorant Garamond", serif';
+      ctx.textAlign = 'center'; ctx.fillText('RASPA', w / 2, h / 2 + 4);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = 30; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      let last: [number, number] | null = null, n = 0;
+      const pos = (e: PointerEvent): [number, number] => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const limpio = () => { // % de píxeles ya raspados (muestreo)
+        const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let t = 0, c = 0;
+        for (let i = 3; i < d.length; i += 64) { t++; if (d[i] === 0) c++; }
+        return c / t;
+      };
+      cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); last = pos(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(last[0] + 0.1, last[1]); ctx.stroke(); });
+      cv.addEventListener('pointermove', (e) => {
+        if (!last) return;
+        const p = pos(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p;
+        if (++n % 6 === 0 && limpio() > 0.5) revelar(card);
+      });
+      const soltar = () => { last = null; if (limpio() > 0.5) revelar(card); };
+      cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+    };
+    document.fonts.ready.then(() => raspas.forEach(iniciarRaspa));
+    $('#revelar').addEventListener('click', () => raspas.forEach(revelar));
+
+    // ── Pantalla 6: cuenta regresiva ──
     const cuenta = $('#cuenta');
     const target = Date.parse(cuenta.dataset.fecha!);
+    const prev: Record<string, string> = {};
     const tick = () => {
       const s = Math.max(0, Math.floor((target - Date.now()) / 1000));
-      const v: Record<string, number> = { dias: Math.floor(s / 86400), horas: Math.floor(s / 3600) % 24, min: Math.floor(s / 60) % 60, seg: s % 60 };
-      for (const k in v) cuenta.querySelector(`[data-u=${k}]`)!.textContent = String(v[k]);
+      const v: Record<string, number> = { 'días': Math.floor(s / 86400), horas: Math.floor(s / 3600) % 24, min: Math.floor(s / 60) % 60, seg: s % 60 };
+      for (const k in v) {
+        const el = cuenta.querySelector<HTMLElement>(`[data-u="${k}"]`)!, txt = String(v[k]).padStart(2, '0');
+        if (prev[k] !== txt) { el.textContent = txt; if (prev[k] && !reducir) gsap.fromTo(el, { y: -8, opacity: 0.3 }, { y: 0, opacity: 1, duration: 0.35 }); prev[k] = txt; }
+      }
     };
     tick(); setInterval(tick, 1000);
 
-    // RSVP
+    // ── Pantalla 9: RSVP ──
     const form = document.querySelector<HTMLFormElement>('#rsvp');
     if (form) {
       form.addEventListener('change', () => {

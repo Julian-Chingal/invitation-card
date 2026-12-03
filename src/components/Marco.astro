@@ -1,0 +1,15 @@
+---
+// Marco de arco apuntado con doble línea dorada. Se estira al contenedor (trazo de grosor constante).
+const { ...rest } = Astro.props;
+---
+<svg viewBox="0 0 100 185" preserveAspectRatio="none" aria-hidden="true" {...rest}>
+  <defs>
+    <linearGradient id="marco-oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E6D2A8" /><stop offset=".5" stop-color="#C5A059" /><stop offset="1" stop-color="#DFC695" />
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#marco-oro)" vector-effect="non-scaling-stroke">
+    <path d="M2 183 V70 C2 42 38 26 50 2 C62 26 98 42 98 70 V183 Z" stroke-width="2" vector-effect="non-scaling-stroke" />
+    <path d="M6 183 V72 C6 46 40 31 50 8 C60 31 94 46 94 72 V183" stroke-width="1" vector-effect="non-scaling-stroke" />
+  </g>
+</svg>

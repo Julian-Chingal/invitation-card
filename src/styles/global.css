@@ -1,75 +1,74 @@
 @import "tailwindcss";
 
 @theme {
-  --color-papel: #e9ddcb;
-  --color-crema: #f4ecdd;
-  --color-tinta: #8a4a55;
-  --color-vino: #4a0f1c;
-  --color-rosa: #e6c9c4;
-  --color-oro: #b98a3e;
+  --color-marfil: #FAF7F2;
+  --color-seda: #F3ECE1;
+  --color-oro: #C5A059;
+  --color-bronce: #5C4D3C;
+  --color-arena: #8C7A65;
   --font-serif: "Cormorant Garamond", serif;
   --font-script: "Pinyon Script", cursive;
 }
 
-html, body { height: 100%; background: var(--color-papel); color: var(--color-tinta); font-family: var(--font-serif); }
+html { background: var(--color-marfil); scroll-behavior: auto; }
+body { color: var(--color-bronce); font-family: var(--font-serif); font-size: 1.3rem; line-height: 1.55; overflow-x: hidden; }
 
-/* Papel crema con grano */
+/* Papel alabastro con grano muy fino */
 .papel {
-  background-color: var(--color-papel);
+  background-color: var(--color-marfil);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 35% 25%, var(--color-crema), var(--color-papel) 80%);
-}
-.papel-vino {
-  background-color: var(--color-vino);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .6 0 0 0 0 .6 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 35%, #5e1727, #2e0811 85%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .38 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%, #fff, var(--color-marfil) 70%);
 }
 
-/* Franjas de luz de ventana sobre el papel */
-.luz {
-  position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: multiply; filter: blur(22px);
-  background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(110,70,55,.13) 70px 150px, transparent 150px 270px);
-  -webkit-mask-image: linear-gradient(160deg, #000 10%, transparent 70%); mask-image: linear-gradient(160deg, #000 10%, transparent 70%);
-  animation: luz 18s ease-in-out infinite alternate;
+/* Dorado metálico */
+.oro-bg { background: linear-gradient(135deg, #E6D2A8 0%, #C5A059 50%, #DFC695 100%); }
+.oro-texto {
+  font-family: var(--font-script); font-weight: 400;
+  background: linear-gradient(110deg, #8F6A28 30%, #B58A3C 42%, #E0C27C 50%, #B58A3C 58%, #8F6A28 70%);
+  background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: .6px #8F6A28;
+  animation: brillo 7s linear infinite;
 }
-@keyframes luz { to { transform: translate(40px, 25px); } }
-
-/* Tipografía en relieve */
-.tinta { color: var(--color-tinta); text-shadow: 0 1px 0 rgba(255,255,255,.75), 0 -1px 0 rgba(70,30,35,.28); }
+@keyframes brillo { to { background-position: -260% 0; } }
+/* las letras separadas (data-split) no heredan background-clip: llevan su propio degradado */
+.oro-texto .c { -webkit-text-stroke: .6px #8F6A28; background: linear-gradient(135deg, #8F6A28, #B58A3C 50%, #8F6A28); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .script { font-family: var(--font-script); font-weight: 400; }
-.rotulo { letter-spacing: .38em; text-transform: uppercase; font-size: .75rem; }
-.rosa { color: var(--color-rosa); text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.rotulo { letter-spacing: .2em; text-transform: uppercase; font-size: .88rem; font-weight: 600; color: var(--color-bronce); }
+.suave { color: #6B5A47; }
 
-/* Plumas / follaje en relieve */
-.emb-crema { filter: drop-shadow(-1px -1px 0 rgba(255,255,255,.85)) drop-shadow(1px 2px 1px rgba(90,60,40,.4)); }
-.emb-vino { filter: drop-shadow(-1px -1px 0 rgba(255,150,160,.22)) drop-shadow(1px 1px 1px rgba(0,0,0,.55)); }
-.mece { transform-origin: 50% 100%; animation: mece 7s ease-in-out infinite alternate; }
-@keyframes mece { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg); } }
-
-/* Sello */
-.sello {
-  background: radial-gradient(circle at 35% 30%, #f7dcd6, #d9a9a3 40%, #a8706e 85%);
-  box-shadow: inset 0 2px 3px rgba(255,255,255,.8), inset 0 -3px 5px rgba(70,20,25,.5), 0 6px 14px rgba(0,0,0,.45);
-  color: #5a1220; text-shadow: 0 1px 0 rgba(255,255,255,.55);
+/* Borde dorado degradado */
+.borde-oro {
+  border: 1px solid transparent; border-radius: 14px;
+  background: linear-gradient(var(--color-seda), var(--color-seda)) padding-box, linear-gradient(135deg, #E6D2A8, #C5A059 50%, #DFC695) border-box;
 }
-.sello::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid var(--color-rosa); animation: pulso 2.2s ease-out infinite; }
-@keyframes pulso { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
-
-/* Escenas apiladas: solo la activa recibe clics */
-.escena { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 1.5rem; pointer-events: none; }
-.escena.activa { pointer-events: auto; }
-.c { display: inline-block; will-change: transform, opacity, filter; }
-
-@media (prefers-reduced-motion: reduce) { .luz, .mece, .sello::after { animation: none; } }
-
-/* Tarjeta de papel grueso en relieve */
 .carta {
-  background: var(--color-crema); border-radius: 12px;
-  box-shadow: inset 0 0 0 5px var(--color-crema), inset 0 0 0 6px var(--color-rosa), 0 14px 26px -12px rgba(70,30,35,.45), 0 1px 0 #fff inset;
+  background: var(--color-seda); border-radius: 14px;
+  box-shadow: inset 0 1px 0 #fff, 0 10px 24px -14px rgba(92,77,60,.45);
 }
-.campo { width: 100%; background: rgba(233,221,203,.5); border: 1px solid var(--color-rosa); padding: .5rem .75rem; color: var(--color-tinta); }
+
+/* Separador ornamental */
+.divisor { display: flex; align-items: center; justify-content: center; gap: .75rem; color: var(--color-oro); }
+.divisor::before, .divisor::after { content: ""; height: 1px; width: 3.5rem; background: linear-gradient(90deg, transparent, var(--color-oro)); }
+.divisor::after { transform: scaleX(-1); }
+
+/* Chispa en los nodos de la línea de tiempo */
+.chispa { animation: chispa 2.6s ease-in-out infinite; }
+@keyframes chispa { 0%, 100% { box-shadow: 0 0 0 0 rgba(197,160,89,.55); } 50% { box-shadow: 0 0 0 9px rgba(197,160,89,0); } }
+
+.rebote { animation: rebote 1.8s ease-in-out infinite; }
+@keyframes rebote { 50% { transform: translateY(8px); } }
+
+.c { display: inline-block; will-change: transform, opacity, filter; }
+.fusion { mix-blend-mode: multiply; } /* integra fondos blancos de las ilustraciones con el marfil */
+
+/* Botón dorado */
+.boton-oro {
+  background: linear-gradient(135deg, #E6D2A8 0%, #C5A059 50%, #DFC695 100%); color: #33281a; font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255,255,255,.45); letter-spacing: .18em; text-transform: uppercase; font-size: 1rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 14px -6px rgba(92,77,60,.5);
+}
+.campo { width: 100%; background: rgba(255,255,255,.6); border: 1.5px solid #C5A059; border-radius: 8px; padding: .7rem .9rem; font-size: 1.15rem; color: var(--color-bronce); }
 
 /* Sobre inicial: papel marfil gofrado (textura generada con iluminación real) */
 .sobre-papel { background: #efe6d6 url("/sobre-textura.webp") center / cover no-repeat; }
@@ -82,4 +81,8 @@ html, body { height: 100%; background: var(--color-papel); color: var(--color-ti
   animation: destello 5s ease-in-out infinite;
 }
 @keyframes destello { 0%, 55% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
-@media (prefers-reduced-motion: reduce) { .sello-brillo { animation: none; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .oro-texto, .chispa, .rebote, .sello-brillo { animation: none; }
+  .sello-brillo { opacity: 0; }
+}
