@@ -1,0 +1,17 @@
+{
+  "name": "invitacion-boda",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^12.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "gsap": "^3.15.1",
+    "tailwindcss": "^4.3.5"
+  }
+}

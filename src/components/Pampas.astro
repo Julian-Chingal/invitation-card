@@ -1,0 +1,27 @@
+---
+// Plumas de pampa en relieve, generadas con curvas (sin imágenes).
+const plumas = [[80, 380, -30], [140, 440, 10], [205, 330, 55]]; // [x base, alto, inclinación]
+const trazos: string[] = [];
+for (const [cx, h, lean] of plumas) {
+  const P0 = [cx, 500], P1 = [cx + lean * 0.2, 500 - h * 0.6], P2 = [cx + lean, 500 - h];
+  trazos.push(`M${P0} Q${P1} ${P2}`);
+  for (let i = 0; i < 26; i++) {
+    const t = 0.3 + (i / 26) * 0.7;
+    const p = [0, 1].map((k) => (1 - t) ** 2 * P0[k] + 2 * (1 - t) * t * P1[k] + t * t * P2[k]);
+    const d = [0, 1].map((k) => 2 * (1 - t) * (P1[k] - P0[k]) + 2 * t * (P2[k] - P1[k]));
+    const m = Math.hypot(d[0], d[1]); const tx = d[0] / m, ty = d[1] / m;
+    const len = 46 - 34 * ((t - 0.3) / 0.7) + 6;
+    for (const s of [-1, 1]) {
+      const a = (s * (38 + (i % 3) * 6) * Math.PI) / 180;
+      const dx = tx * Math.cos(a) - ty * Math.sin(a), dy = tx * Math.sin(a) + ty * Math.cos(a);
+      const e = [p[0] + dx * len, p[1] + dy * len], c = [p[0] + tx * 8 + dx * len * 0.4, p[1] + ty * 8 + dy * len * 0.4];
+      trazos.push(`M${p.map((n) => n.toFixed(1))} Q${c.map((n) => n.toFixed(1))} ${e.map((n) => n.toFixed(1))}`);
+    }
+  }
+}
+---
+<svg viewBox="0 0 300 500" aria-hidden="true" class="emb-crema" {...Astro.props}>
+  <g class="mece" fill="none" stroke="#efe5d2" stroke-width="1.6" stroke-linecap="round">
+    {trazos.map((d) => <path d={d} />)}
+  </g>
+</svg>

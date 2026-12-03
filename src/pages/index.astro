@@ -1,0 +1,306 @@
+---
+import '../styles/global.css';
+import Pampas from '../components/Pampas.astro';
+import Monograma from '../components/Monograma.astro';
+import { getGuest } from '../lib/sheets';
+import { event } from '../data/event';
+
+const id = Astro.url.searchParams.get('id') ?? '';
+const guest = id ? await getGuest(id) : null;
+const cerrado = Date.now() > Date.parse(event.rsvpLimite);
+const limiteTxt = new Date(event.rsvpLimite).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+const nombres = event.novios.split(' & ');
+const iniciales = nombres.map((n) => n[0]).join('&');
+const [ini1, ini2] = nombres.map((n) => n[0]);
+const solapa = 'polygon(0 0,100% 0,100% 44%,50% 58%,0 44%)'; // solapa pentagonal, punta en V
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{event.novios} · Nuestra boda</title>
+  <link rel="preload" as="image" href="/sobre-textura.webp" />
+  <link rel="preload" as="image" href="/sello.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet" />
+</head>
+<body class="papel">
+{!guest ? (
+  <main class="min-h-screen grid place-items-center text-center p-8">
+    <div>
+      <h1 class="script text-6xl tinta mb-4">{event.novios}</h1>
+      <p class="text-xl tinta">Esta invitación es solo para invitados.<br />Usa el enlace personal que recibiste.</p>
+    </div>
+  </main>
+) : (
+<>
+  <!-- Sobre marfil en relieve con solapa en V y sello de cera -->
+  <div id="sobre" class="fixed inset-0 z-50 overflow-hidden" style="perspective:1400px">
+    <div id="sobre-cuerpo" class="sobre-papel absolute inset-0"></div>
+    <!-- sombra que proyecta la solapa sobre el sobre -->
+    <div id="solapa-sombra" class="absolute inset-0" style="filter:blur(7px);opacity:.4;transform:translateY(6px)">
+      <div class="absolute inset-0" style={`background:#3a2418;clip-path:${solapa}`}></div>
+    </div>
+    <!-- solapa: cara exterior + dorso (se ve al abrirse) -->
+    <div id="solapa" class="sobre-papel absolute inset-0 origin-top" style={`clip-path:${solapa};backface-visibility:hidden`}>
+      <div class="absolute inset-x-0 top-[33%] flex flex-col items-center" aria-hidden="true">
+        <svg viewBox="0 0 40 40" class="w-9 mb-1" fill="none" stroke="#b9857f" stroke-width="1" stroke-linecap="round"><path d="M20 38V8M20 24c-6-1-8-6-8-9 5 1 8 4 8 9zM20 18c6-1 8-6 8-9-5 1-8 4-8 9zM20 8c-2-2-2-5 0-7 2 2 2 5 0 7z" /></svg>
+        <div class="flex items-center gap-4 text-[3.2rem] leading-none font-light" style="color:#b27f79;text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(120,70,60,.25)">
+          <span>{ini1}</span><span class="w-px h-10" style="background:#b9857f"></span><span>{ini2}</span>
+        </div>
+      </div>
+    </div>
+    <div id="dorso" class="absolute inset-0 origin-top" style={`clip-path:${solapa};backface-visibility:hidden;transform:rotateX(180deg);background:linear-gradient(#e4d8c3,#d8c9b1)`}></div>
+
+    <!-- sello de cera: dos mitades que se rompen al tocar -->
+    <button id="abrir" class="latido absolute z-10 left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 aspect-square cursor-pointer" style="width:clamp(96px,28vw,132px)" aria-label="Abrir invitación">
+      <span id="mitad-i" class="sello-mitad" style="clip-path:inset(0 50% 0 0)"></span>
+      <span id="mitad-d" class="sello-mitad" style="clip-path:inset(0 0 0 50%)"></span>
+    </button>
+    <p id="pista" class="rotulo absolute z-10 bottom-[8%] inset-x-0 text-center animate-pulse" style="color:#a8706e;text-shadow:0 1px 0 rgba(255,255,255,.8)">Toca el sello para abrir</p>
+  </div>
+
+  <button id="musica" class="fixed top-4 right-4 z-40 size-10 rounded-full border border-rosa bg-crema/70 text-tinta backdrop-blur shadow" aria-label="Silenciar música">♪</button>
+  <audio id="audio" src={event.musica} loop preload="none"></audio>
+
+  <!-- Escenario fijo: el fondo no se mueve, solo cambia el contenido -->
+  <main id="stage" class="papel relative h-svh w-full overflow-hidden">
+    <div class="luz"></div>
+    <Pampas id="pampas" class="absolute -left-6 bottom-0 w-[75vw] max-w-[420px] opacity-95" />
+    <Pampas class="absolute -right-10 bottom-0 w-[60vw] max-w-[340px] opacity-80 -scale-x-100" />
+    <div id="fondo-vino" class="papel-vino absolute inset-0 z-[5] opacity-0"></div>
+
+    <div class="relative z-10 h-full">
+      <!-- 1 Invitación -->
+      <section class="escena tinta">
+        <div class="max-w-md">
+          <p data-a class="text-xl italic tracking-widest">Estás cordialmente invitado</p>
+          <h2 data-a data-split class="script text-6xl md:text-7xl my-6">{guest.nombre}</h2>
+          <p data-a class="rotulo">a celebrar nuestra boda</p>
+          <p data-a class="rotulo mt-16 animate-bounce opacity-70">Desliza ↓</p>
+        </div>
+      </section>
+
+      <!-- 2 Novios -->
+      <section class="escena tinta">
+        <div>
+          <p data-a class="rotulo mb-6">Nos vamos a casar</p>
+          <h1 data-a data-split class="script text-7xl md:text-8xl leading-none">{nombres[0]}</h1>
+          <p data-a class="script text-5xl my-2">&</p>
+          <h1 data-a data-split class="script text-7xl md:text-8xl leading-none">{nombres[1]}</h1>
+        </div>
+      </section>
+
+      <!-- 3 Fecha + cuenta regresiva -->
+      <section class="escena tinta">
+        <div>
+          <h2 data-a data-split class="script text-6xl mb-4">Guarda la fecha</h2>
+          <p data-a class="text-2xl">{event.fechaTexto}</p>
+          <div id="cuenta" data-fecha={event.fecha} class="flex justify-center gap-3 md:gap-6 mt-10">
+            {['dias', 'horas', 'min', 'seg'].map((u) => (
+              <div data-a class="carta w-[4.5rem] md:w-24 py-4"><div data-u={u} class="script text-4xl md:text-5xl">0</div><div class="text-[10px] tracking-widest uppercase">{u}</div></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Lugares (una escena cada uno) -->
+      {event.lugares.map((l) => (
+        <section class="escena tinta">
+          <div class="max-w-sm">
+            <p data-a class="rotulo mb-4">{l.titulo}</p>
+            <h2 data-a data-split class="script text-6xl md:text-7xl leading-tight">{l.lugar}</h2>
+            <p data-a class="text-3xl mt-6">{l.hora}</p>
+            <p data-a class="text-lg mt-2 opacity-80">{l.dir}</p>
+            <a data-a href={l.mapa} target="_blank" rel="noopener" class="carta inline-block mt-8 px-7 py-2 rotulo">Ver mapa</a>
+          </div>
+        </section>
+      ))}
+
+      <!-- Itinerario -->
+      <section class="escena tinta">
+        <div class="max-w-xs w-full">
+          <h2 data-a data-split class="script text-6xl mb-8">Itinerario</h2>
+          <ul class="space-y-5 text-xl">
+            {event.itinerario.map(([h, t]) => <li data-a class="border-b border-rosa pb-3"><span class="font-semibold">{h}</span> · {t}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <!-- Dress code + regalos -->
+      <section class="escena tinta">
+        <div class="max-w-sm space-y-12">
+          <div><h2 data-a data-split class="script text-5xl mb-3">Código de vestimenta</h2><p data-a class="text-xl">{event.dressCode}</p></div>
+          <div><h2 data-a data-split class="script text-5xl mb-3">Mesa de regalos</h2><p data-a class="text-xl">{event.regalos}</p></div>
+        </div>
+      </section>
+
+      <!-- Galería (placeholders) -->
+      <section class="escena tinta">
+        <div>
+          <h2 data-a data-split class="script text-6xl mb-10">Galería</h2>
+          <div class="flex justify-center gap-3">
+            {[-6, 0, 6].map((r) => <div data-a class="carta aspect-[3/4] w-24 md:w-40" style={`transform:rotate(${r}deg)`}></div>)}
+          </div>
+        </div>
+      </section>
+
+      <!-- RSVP -->
+      <section class="escena tinta">
+        <div class="carta max-w-sm w-full p-6 max-h-[88svh] overflow-y-auto overscroll-contain">
+          <h2 data-a data-split class="script text-5xl mb-2">Confirma tu asistencia</h2>
+          {guest.asistencia ? (
+            <p data-a class="text-xl mt-4">Ya registramos tu respuesta:<br /><strong>{guest.asistencia === 'si' ? `Asistirás (${guest.confirmados} acompañante${guest.confirmados === 1 ? '' : 's'})` : 'No podrás asistir'}</strong><br />¡Gracias!</p>
+          ) : cerrado ? (
+            <p data-a class="text-xl mt-4">El plazo para confirmar terminó.</p>
+          ) : (
+            <form id="rsvp" data-id={guest.id} class="space-y-4 mt-4 text-left">
+              <p data-a class="text-center text-sm opacity-70">Responde antes del {limiteTxt}. No podrás modificarla después.</p>
+              <label data-a class="flex items-center gap-3"><input type="radio" name="asistencia" value="si" required class="accent-[#8a4a55]" /> Sí, asistiré</label>
+              <label data-a class="flex items-center gap-3"><input type="radio" name="asistencia" value="no" class="accent-[#8a4a55]" /> No podré asistir</label>
+              <div data-a id="acomp" class:list={[guest.max === 0 && 'hidden']}>
+                <label class="block mb-1">Acompañantes (máx. {guest.max})</label>
+                <input type="number" name="confirmados" min="0" max={guest.max} value="0" class="campo" />
+              </div>
+              <textarea data-a name="mensaje" maxlength="300" placeholder="Mensaje para los novios (opcional)" class="campo h-20"></textarea>
+              <button data-a class="sello w-full py-3 rotulo rounded-sm">Enviar</button>
+              <p id="estado" class="text-center min-h-6" role="status"></p>
+            </form>
+          )}
+        </div>
+      </section>
+
+      <!-- Final burdeos con monograma -->
+      <section class="escena rosa">
+        <div class="max-w-xs w-full">
+          <Monograma iniciales={iniciales} />
+          <p data-a class="script text-4xl mt-4">Te esperamos</p>
+          <p data-a class="rotulo mt-3">{event.fechaTexto}</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    gsap.registerPlugin(ScrollTrigger);
+
+    const $ = (s: string) => document.querySelector(s) as HTMLElement;
+    const audio = $('#audio') as HTMLAudioElement;
+    const btn = $('#musica');
+    audio.volume = 0.15; // sutil
+
+    // Texto letra por letra (palabras enteras no se parten)
+    document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
+      el.innerHTML = el.textContent!.trim().split(' ')
+        .map((w) => `<span style="display:inline-block;white-space:nowrap">${[...w].map((c) => `<span class="c">${c}</span>`).join('')}</span>`)
+        .join(' ');
+    });
+    const items = (s: HTMLElement) => [...s.querySelectorAll<HTMLElement>('[data-a]')]
+      .flatMap((el) => (el.hasAttribute('data-split') ? [...el.querySelectorAll<HTMLElement>('.c')] : [el]));
+
+    const escenas = [...document.querySelectorAll<HTMLElement>('.escena')];
+    const N = escenas.length;
+    const D = 3; // unidades de timeline por escena
+    const entra = { opacity: 0, y: 50, filter: 'blur(8px)' };
+    const visible = { opacity: 1, y: 0, filter: 'blur(0px)' };
+    const sale = { opacity: 0, y: -50, filter: 'blur(8px)' };
+
+    const lab: number[] = [];
+    const activar = (p: number) => {
+      const t = p * tl.duration();
+      let a = 0;
+      lab.forEach((l, i) => { if (Math.abs(l - t) < Math.abs(lab[a] - t)) a = i; });
+      escenas.forEach((e, i) => e.classList.toggle('activa', i === a));
+    };
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '#stage', pin: true, start: 'top top', end: `+=${N * 70}%`, scrub: 1,
+        snap: { snapTo: 'labels', duration: { min: 0.2, max: 0.6 }, delay: 0.05, ease: 'power1.inOut' },
+        onUpdate: (s) => activar(s.progress),
+      },
+    });
+
+    gsap.set(items(escenas[0]), { opacity: 0 }); // aparece al abrir el sobre
+    escenas.forEach((e, k) => {
+      const T = k * D, it = items(e);
+      if (k > 0) tl.fromTo(it, entra, { ...visible, duration: 1, stagger: 0.08, ease: 'power2.out' }, T);
+      tl.addLabel(`e${k}`, k > 0 ? T + 1.3 : 0);
+      if (k < N - 1) tl.fromTo(it, visible, { ...sale, duration: 0.8, stagger: 0.05, ease: 'power2.in', immediateRender: false }, T + 2.1);
+    });
+
+    // Escena final: fondo burdeos + monograma que se dibuja
+    const TF = (N - 1) * D;
+    gsap.set('[data-draw]', { strokeDasharray: 1, strokeDashoffset: 1 });
+    tl.fromTo('#fondo-vino', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'none' }, TF)
+      .to('[data-draw]', { strokeDashoffset: 0, duration: 1.6, stagger: 0.05, ease: 'power1.inOut' }, TF + 0.3)
+      .fromTo('[data-fade]', { opacity: 0 }, { opacity: 1, duration: 1 }, TF + 1.2);
+    for (let k = 0; k < N; k++) lab.push(tl.labels[`e${k}`]);
+    activar(0);
+
+    // Apertura del sobre: las cuatro solapas se separan desde el centro
+    document.body.style.overflow = 'hidden';
+    $('#abrir').addEventListener('click', () => {
+      audio.play().catch(() => {}); // sin archivo o bloqueado: se ignora
+      const fin = () => {
+        $('#sobre').remove();
+        document.body.style.overflow = '';
+        gsap.fromTo(items(escenas[0]), entra, { ...visible, duration: 1.2, stagger: 0.12, ease: 'power2.out' });
+      };
+      // El sello se parte, la solapa se levanta girando sobre su borde y el sobre cae
+      gsap.timeline({ onComplete: fin, defaults: { ease: 'power2.inOut' } })
+        .to('#pista', { opacity: 0, duration: 0.2 })
+        .to('#abrir', { scale: 0.92, duration: 0.12 }, '<')
+        .to('#mitad-i', { x: -30, y: 36, rotate: -18, opacity: 0, duration: 0.7, ease: 'power2.in' })
+        .to('#mitad-d', { x: 30, y: 44, rotate: 15, opacity: 0, duration: 0.7, ease: 'power2.in' }, '<')
+        .to('#solapa-sombra', { opacity: 0, duration: 0.5 }, '<0.1')
+        .to('#solapa', { rotateX: 180, filter: 'brightness(0.82)', duration: 1.1 }, '<0.15')
+        .to('#dorso', { rotateX: 360, duration: 1.1 }, '<')
+        .to('#sobre-cuerpo', { yPercent: 105, duration: 0.9, ease: 'power3.in' }, '-=0.3');
+    }, { once: true });
+
+    btn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      btn.style.opacity = audio.muted ? '0.4' : '1';
+      if (!audio.muted && audio.paused) audio.play().catch(() => {});
+    });
+
+    // Cuenta regresiva
+    const cuenta = $('#cuenta');
+    const target = Date.parse(cuenta.dataset.fecha!);
+    const tick = () => {
+      const s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      const v: Record<string, number> = { dias: Math.floor(s / 86400), horas: Math.floor(s / 3600) % 24, min: Math.floor(s / 60) % 60, seg: s % 60 };
+      for (const k in v) cuenta.querySelector(`[data-u=${k}]`)!.textContent = String(v[k]);
+    };
+    tick(); setInterval(tick, 1000);
+
+    // RSVP
+    const form = document.querySelector<HTMLFormElement>('#rsvp');
+    if (form) {
+      form.addEventListener('change', () => {
+        if (form.asistencia.value === 'no') form.confirmados.value = 0;
+        $('#acomp').style.display = form.asistencia.value === 'no' ? 'none' : '';
+      });
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const estado = $('#estado');
+        estado.textContent = 'Enviando…';
+        const r = await fetch('/api/rsvp', {
+          method: 'POST',
+          body: JSON.stringify({ id: form.dataset.id, asistencia: form.asistencia.value, confirmados: Number(form.confirmados.value), mensaje: form.mensaje.value }),
+        });
+        const j = await r.json();
+        estado.textContent = r.ok ? '¡Gracias! Tu respuesta fue registrada.' : j.error;
+        if (r.ok) form.querySelectorAll('input,textarea,button').forEach((x) => ((x as HTMLInputElement).disabled = true));
+      });
+    }
+  </script>
+</>
+)}
+</body>
+</html>
